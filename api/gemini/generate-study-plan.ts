@@ -1,5 +1,6 @@
 import { Type } from "@google/genai";
 import { getAI, withRetry, handleGeminiError, modelName } from "./_shared.js";
+import { requireUser } from "../_lib/auth.js";
 import { STUDY_PLAN_SYSTEM_INSTRUCTION, getStudyPlanPrompt } from "../../src/services/studyPlanPrompt.js";
 import { generateMockStudyPlan } from "../../src/mocks/studyPlanMock.js";
 
@@ -9,6 +10,9 @@ export default async function handler(req: any, res: any) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: true, message: "Método não permitido" });
   }
+
+  const authUser = await requireUser(req, res);
+  if (!authUser) return;
 
   const { input } = req.body;
   console.log(`[Generate-Study-Plan] Payload recebido:`, JSON.stringify(input));

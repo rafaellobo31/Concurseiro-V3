@@ -1,3 +1,4 @@
+import { authHeaders } from '../services/apiClient';
 import { Sparkles, Check, ArrowRight } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useState } from 'react';
@@ -19,9 +20,7 @@ export const UpgradeCard = ({ isPro, isLoading }: UpgradeCardProps) => {
       setCheckoutLoading(true);
       const response = await fetch('/api/stripe/create-checkout-session', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: await authHeaders(),
         body: JSON.stringify({
           userId: user.id,
           email: user.email,

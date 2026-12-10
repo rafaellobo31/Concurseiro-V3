@@ -1,3 +1,4 @@
+import { authHeaders } from './apiClient';
 import { StudyPlanInput, StudyPlanOutput } from '../types/studyPlan';
 import { generateMockStudyPlan } from '../mocks/studyPlanMock';
 
@@ -12,7 +13,7 @@ export async function generateStudyPlan(input: StudyPlanInput, onRetry?: (attemp
   try {
     const response = await fetch(endpoint, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: await authHeaders(),
       body: JSON.stringify({ input })
     });
 

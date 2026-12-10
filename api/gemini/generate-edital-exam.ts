@@ -1,5 +1,6 @@
 import { Type } from "@google/genai";
 import { getAI, withRetry, handleGeminiError, modelName } from "./_shared.js";
+import { requireUser, enforceQuestionLimit } from "../_lib/auth.js";
 import { EDITAL_EXAM_SYSTEM_INSTRUCTION, buildEditalExamPrompt } from "../../src/prompts/editalExamPrompt.js";
 import { generateMockExam } from "../../src/mocks/examMock.js";
 
@@ -9,6 +10,12 @@ export default async function handler(req: any, res: any) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: true, message: "Método não permitido" });
   }
+
+  const authUser = await requireUser(req, res, { requirePro: true });
+  if (!authUser) return;
+
+  const allowedQty = enforceQuestionLimit(res, authUser, req.body?.quantidade);
+  if (allowedQty === null) return;
 
   const { analysis, quantidade, selectedSubjects } = req.body;
   console.log(`[Generate-Edital-Exam] Payload recebido:`, JSON.stringify({ analysis: analysis?.concurso, quantidade, selectedSubjects }));

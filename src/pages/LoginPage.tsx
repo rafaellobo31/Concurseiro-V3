@@ -17,12 +17,13 @@ export default function LoginPage() {
   const { signIn, signUp, user } = useAuth();
 
   const isRegister = location.pathname === '/register';
+  const redirectTo = (location.state as { from?: string } | null)?.from || '/dashboard';
 
   useEffect(() => {
     if (user) {
-      navigate('/dashboard');
+      navigate(redirectTo, { replace: true });
     }
-  }, [user, navigate]);
+  }, [user, navigate, redirectTo]);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -37,7 +38,7 @@ export default function LoginPage() {
         const { error: signInError } = await signIn(email, password);
         if (signInError) throw signInError;
       }
-      navigate('/dashboard');
+      navigate(redirectTo, { replace: true });
     } catch (err: any) {
       setError(err.message || 'Ocorreu um erro ao processar sua solicitação.');
     } finally {

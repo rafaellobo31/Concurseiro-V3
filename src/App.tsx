@@ -1,6 +1,7 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './hooks/useAuth';
 import { Layout } from './components/Layout';
+import { RequireAuth } from './components/RequireAuth';
 import LandingPage from './pages/LandingPage';
 import LoginPage from './pages/LoginPage';
 import DashboardPage from './pages/DashboardPage';
@@ -23,8 +24,8 @@ export default function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<LoginPage />} />
 
-          {/* Protected Routes (Mocked for now) */}
-          <Route element={<Layout />}>
+          {/* Protected Routes */}
+          <Route element={<RequireAuth><Layout /></RequireAuth>}>
             <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/simulados" element={<SimuladosPage />} />
             <Route path="/study-plan" element={<StudyPlanPage />} />
@@ -36,7 +37,7 @@ export default function App() {
           </Route>
 
           {/* Full Screen Exam Session - Unified Route */}
-          <Route path="/exam-session/:id?" element={<ExamSessionPage />} />
+          <Route path="/exam-session/:id?" element={<RequireAuth><ExamSessionPage /></RequireAuth>} />
 
           {/* Fallback */}
           <Route path="*" element={<Navigate to="/dashboard" replace />} />

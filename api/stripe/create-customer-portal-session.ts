@@ -1,36 +1,6 @@
 import { Request, Response } from 'express';
 import { stripe, APP_URL, supabaseAdmin } from './_shared.js';
-
-// Helper para ler o corpo da requisição se não estiver parseado
-async function getParsedBody(req: Request): Promise<any> {
-  if (req.body && typeof req.body === 'object') {
-    return req.body;
-  }
-  
-  if (typeof req.body === 'string') {
-    try {
-      return JSON.parse(req.body);
-    } catch (e) {
-      // ignore
-    }
-  }
-
-  // Se req.body estiver vazio, tenta ler o stream
-  const chunks = [];
-  for await (const chunk of req) {
-    chunks.push(typeof chunk === 'string' ? Buffer.from(chunk) : chunk);
-  }
-  const rawBody = Buffer.concat(chunks).toString('utf8');
-  
-  if (!rawBody) return {};
-  
-  try {
-    return JSON.parse(rawBody);
-  } catch (e) {
-    console.error('[Stripe Portal] Erro ao parsear body manual:', e);
-    return {};
-  }
-}
+import { requireUser } from '../_lib/auth.js';
 
 export default async function createCustomerPortalSession(req: Request, res: Response) {
   console.log('[Stripe Portal] Início da criação da portal session');
@@ -41,8 +11,11 @@ export default async function createCustomerPortalSession(req: Request, res: Res
   }
 
   try {
-    const body = await getParsedBody(req);
-    const { userId } = body;
+    const authUser = await requireUser(req, res);
+    if (!authUser) return;
+
+    // O usuário vem do token validado, nunca do corpo da requisição.
+    const userId = authUser.id;
 
     if (!userId) {
       console.warn('[Stripe Portal] userId ausente');
