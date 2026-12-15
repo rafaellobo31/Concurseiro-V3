@@ -1,5 +1,6 @@
 import { Type } from "@google/genai";
 import { getAI, withRetry, handleGeminiError, modelName } from "./_shared.js";
+import { requireUser } from "../_lib/auth.js";
 
 export default async function handler(req: any, res: any) {
   const startTime = Date.now();
@@ -13,6 +14,9 @@ export default async function handler(req: any, res: any) {
       message: "Método não permitido"
     });
   }
+
+  const authUser = await requireUser(req, res, { requirePro: true });
+  if (!authUser) return;
 
   const { text } = req.body || {};
   const textLength = text ? text.length : 0;

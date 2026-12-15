@@ -1,1 +1,48 @@
 @import "tailwindcss";
+
+/*
+ * Identidade visual do redesign.
+ * A paleta "indigo" do Tailwind é redefinida para o azul da marca, assim todas as telas
+ * existentes (que usam indigo-*) passam a usar as novas cores sem mudar cada componente.
+ */
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", "Inter", ui-sans-serif, sans-serif;
+
+  --color-indigo-50: #eef2ff;
+  --color-indigo-100: #dfe6fd;
+  --color-indigo-200: #c2cffb;
+  --color-indigo-300: #96acf6;
+  --color-indigo-400: #5f7fee;
+  --color-indigo-500: #3a5fe4;
+  --color-indigo-600: #1d45d8;
+  --color-indigo-700: #1636ad;
+  --color-indigo-800: #132d8a;
+  --color-indigo-900: #12286e;
+  --color-indigo-950: #0e1a2b;
+
+  --color-gray-50: #f6f7fb;
+
+  /* Cores novas da marca */
+  --color-ink: #0e1a2b;
+  --color-marca: #1d45d8;
+  --color-marca-escuro: #1636ad;
+  --color-marca-claro: #eef2ff;
+  --color-destaque: #ffd43b;
+  --color-ia: #6b2bd9;
+  --color-ia-claro: #f3edfd;
+}
+
+@layer base {
+  body {
+    @apply bg-gray-50 text-gray-800 antialiased;
+  }
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-destaque);
+    outline-offset: 2px;
+  }
+}

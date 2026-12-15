@@ -1,28 +1,32 @@
 import { useState, useEffect } from 'react';
 import type { FormEvent } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { BookOpen, Mail, Lock, ArrowRight, User as UserIcon, AlertCircle } from 'lucide-react';
-import { motion } from 'motion/react';
+import { AlertCircle, Check } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
+import { CONCURSOS_CATEGORIAS_MOCK } from '../mocks/concursosMock';
+import { CampoSenha, TelaAuth, estiloCampo, estiloRotulo } from '../components/auth/TelaAuth';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
+  const [concurso, setConcurso] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  
+
   const navigate = useNavigate();
   const location = useLocation();
   const { signIn, signUp, user } = useAuth();
 
   const isRegister = location.pathname === '/register';
+  // Volta para a página que pediu o login (rota protegida ou /planos), senão vai ao painel.
+  const redirectTo = (location.state as { from?: string } | null)?.from || '/dashboard';
 
   useEffect(() => {
     if (user) {
-      navigate('/dashboard');
+      navigate(redirectTo, { replace: true });
     }
-  }, [user, navigate]);
+  }, [user, navigate, redirectTo]);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -31,13 +35,14 @@ export default function LoginPage() {
 
     try {
       if (isRegister) {
-        const { error: signUpError } = await signUp(email, password, name);
+        const { error: signUpError } = await signUp(email, password, name, concurso || undefined);
         if (signUpError) throw signUpError;
+        if (concurso) localStorage.setItem('concurso_preferido', concurso);
       } else {
         const { error: signInError } = await signIn(email, password);
         if (signInError) throw signInError;
       }
-      navigate('/dashboard');
+      navigate(redirectTo, { replace: true });
     } catch (err: any) {
       setError(err.message || 'Ocorreu um erro ao processar sua solicitação.');
     } finally {
@@ -45,156 +50,78 @@ export default function LoginPage() {
     }
   };
 
+  const lado = isRegister ? (
+    <ul className="space-y-3 text-lg text-slate-200">
+      {['Simulados no estilo da sua banca', 'Correção feita pela IA ao final', 'Sem cartão de crédito'].map((t) => (
+        <li key={t} className="flex gap-3"><Check className="w-6 h-6 text-destaque shrink-0" />{t}</li>
+      ))}
+    </ul>
+  ) : (
+    <p className="text-lg text-slate-300 max-w-md">Seu histórico de simulados, seu desempenho por matéria e seu plano de estudos ficam salvos na sua conta.</p>
+  );
+
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
-      <div className="sm:mx-auto sm:w-full sm:max-w-md">
-        <div className="flex justify-center">
-          <Link to="/" className="w-12 h-12 bg-indigo-600 rounded-xl flex items-center justify-center shadow-lg shadow-indigo-200">
-            <BookOpen className="text-white w-7 h-7" />
-          </Link>
-        </div>
-        <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
-          {isRegister ? 'Crie sua conta grátis' : 'Entre na sua conta'}
-        </h2>
-        <p className="mt-2 text-center text-sm text-gray-600">
-          {isRegister ? (
-            <>
-              Já tem uma conta?{' '}
-              <Link to="/login" className="font-medium text-indigo-600 hover:text-indigo-500">
-                Faça login aqui
-              </Link>
-            </>
-          ) : (
-            <>
-              Ou{' '}
-              <Link to="/register" className="font-medium text-indigo-600 hover:text-indigo-500">
-                crie uma nova conta grátis
-              </Link>
-            </>
-          )}
-        </p>
-      </div>
+    <TelaAuth
+      titulo={isRegister ? 'Comece a resolver questões em menos de um minuto.' : 'Bem-vindo de volta. Seu estudo continua de onde você parou.'}
+      lado={lado}
+    >
+      <h1 className="text-[34px] font-bold text-ink">{isRegister ? 'Criar conta grátis' : 'Entrar'}</h1>
+      <p className="mt-2 text-gray-600">
+        {isRegister ? (
+          <>Já tem conta? <Link to="/login" state={location.state} className="font-semibold text-marca">Entrar</Link></>
+        ) : (
+          <>Não tem conta? <Link to="/register" state={location.state} className="font-semibold text-marca">Crie grátis</Link></>
+        )}
+      </p>
 
-      <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-        <motion.div 
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="bg-white py-8 px-4 shadow sm:rounded-2xl sm:px-10 border border-gray-100"
+      <form onSubmit={handleSubmit}>
+        {isRegister && (
+          <>
+            <label htmlFor="name" className={estiloRotulo}>Nome</label>
+            <input id="name" required autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} className={estiloCampo} />
+          </>
+        )}
+
+        <label htmlFor="email" className={estiloRotulo}>E-mail</label>
+        <input id="email" type="email" required autoComplete="email" placeholder="voce@email.com"
+          value={email} onChange={(e) => setEmail(e.target.value)} className={estiloCampo} />
+
+        <CampoSenha id="password" valor={password} onChange={setPassword} nova={isRegister} />
+
+        {isRegister ? (
+          <>
+            <label htmlFor="concurso" className={estiloRotulo}>Qual concurso você vai prestar?</label>
+            <select id="concurso" value={concurso} onChange={(e) => setConcurso(e.target.value)} className={estiloCampo}>
+              <option value="">Ainda não decidi</option>
+              {CONCURSOS_CATEGORIAS_MOCK.map((cat) => (
+                <optgroup key={cat.id} label={cat.nome}>
+                  {cat.concursos.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}
+                </optgroup>
+              ))}
+            </select>
+            <p className="mt-1.5 text-[13px] text-gray-500">Usamos isso para já abrir os simulados do seu concurso.</p>
+          </>
+        ) : (
+          <p className="mt-2 text-right">
+            <Link to="/esqueci-senha" className="text-sm font-semibold text-marca">Esqueci minha senha</Link>
+          </p>
+        )}
+
+        {error && (
+          <div role="alert" className="mt-5 p-4 bg-red-50 border border-red-100 rounded-xl flex items-start gap-3 text-red-700 text-sm">
+            <AlertCircle className="w-5 h-5 shrink-0" />
+            <p>{error}</p>
+          </div>
+        )}
+
+        <button
+          type="submit"
+          disabled={isSubmitting}
+          className="mt-6 w-full h-[52px] rounded-xl bg-marca text-white font-semibold text-base hover:bg-marca-escuro disabled:opacity-60"
         >
-          {error && (
-            <div className="mb-6 p-4 bg-red-50 border border-red-100 rounded-xl flex items-start gap-3 text-red-600 text-sm">
-              <AlertCircle className="w-5 h-5 flex-shrink-0" />
-              <p>{error}</p>
-            </div>
-          )}
-
-          <form className="space-y-6" onSubmit={handleSubmit}>
-            {isRegister && (
-              <div>
-                <label htmlFor="name" className="block text-sm font-medium text-gray-700">
-                  Nome Completo
-                </label>
-                <div className="mt-1 relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <UserIcon className="h-5 w-5 text-gray-400" />
-                  </div>
-                  <input
-                    id="name"
-                    name="name"
-                    type="text"
-                    required
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    className="appearance-none block w-full pl-10 px-3 py-3 border border-gray-300 rounded-xl shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                    placeholder="Seu nome"
-                  />
-                </div>
-              </div>
-            )}
-
-            <div>
-              <label htmlFor="email" className="block text-sm font-medium text-gray-700">
-                E-mail
-              </label>
-              <div className="mt-1 relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <Mail className="h-5 w-5 text-gray-400" />
-                </div>
-                <input
-                  id="email"
-                  name="email"
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="appearance-none block w-full pl-10 px-3 py-3 border border-gray-300 rounded-xl shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                  placeholder="seu@email.com"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label htmlFor="password" className="block text-sm font-medium text-gray-700">
-                Senha
-              </label>
-              <div className="mt-1 relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <Lock className="h-5 w-5 text-gray-400" />
-                </div>
-                <input
-                  id="password"
-                  name="password"
-                  type="password"
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="appearance-none block w-full pl-10 px-3 py-3 border border-gray-300 rounded-xl shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                  placeholder="••••••••"
-                />
-              </div>
-            </div>
-
-            {!isRegister && (
-              <div className="flex items-center justify-between">
-                <div className="flex items-center">
-                  <input
-                    id="remember-me"
-                    name="remember-me"
-                    type="checkbox"
-                    className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
-                  />
-                  <label htmlFor="remember-me" className="ml-2 block text-sm text-gray-900">
-                    Lembrar de mim
-                  </label>
-                </div>
-
-                <div className="text-sm">
-                  <a href="#" className="font-medium text-indigo-600 hover:text-indigo-500">
-                    Esqueceu a senha?
-                  </a>
-                </div>
-              </div>
-            )}
-
-            <div>
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="w-full flex justify-center items-center gap-2 py-3 px-4 border border-transparent rounded-xl shadow-sm text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all disabled:opacity-50"
-              >
-                {isSubmitting ? (
-                  <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                ) : (
-                  <>
-                    {isRegister ? 'Criar Conta' : 'Entrar'}
-                    <ArrowRight className="w-4 h-4" />
-                  </>
-                )}
-              </button>
-            </div>
-          </form>
-        </motion.div>
-      </div>
-    </div>
+          {isSubmitting ? (isRegister ? 'Criando conta...' : 'Entrando...') : isRegister ? 'Criar conta e começar' : 'Entrar'}
+        </button>
+      </form>
+    </TelaAuth>
   );
 }

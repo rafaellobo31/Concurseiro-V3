@@ -1,3 +1,4 @@
+import { authHeaders } from '../services/apiClient';
 import { Calendar, CreditCard, Info, Settings, AlertCircle } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useState } from 'react';
@@ -17,9 +18,7 @@ export const SubscriptionDetailsCard = ({ user }: SubscriptionDetailsCardProps) 
       setLoading(true);
       const response = await fetch('/api/stripe/create-customer-portal-session', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: await authHeaders(),
         body: JSON.stringify({
           userId: user.id,
         }),

@@ -102,7 +102,7 @@ export default function DashboardPage() {
                     </p>
                   </div>
                   <Link 
-                    to="/profile" 
+                    to="/planos" 
                     className="px-6 py-2 bg-indigo-600 text-white text-xs font-bold rounded-xl hover:bg-indigo-700 transition-all shadow-md"
                   >
                     Seja Pro
@@ -125,7 +125,7 @@ export default function DashboardPage() {
                   </p>
                 </div>
                 <Link 
-                  to="/profile" 
+                  to="/planos" 
                   className="px-8 py-3 bg-indigo-600 text-white font-bold rounded-2xl hover:bg-indigo-700 transition-all shadow-lg shadow-indigo-100"
                 >
                   Fazer Upgrade para Pro

@@ -3,12 +3,15 @@ import { BookOpen, LayoutDashboard, LogOut, User as UserIcon, Menu, X, Clipboard
 import { useState } from 'react';
 import { cn } from '../utils/cn';
 import { useAuth } from '../hooks/useAuth';
+import { usePlan } from '../hooks/usePlan';
+import { Logo } from './Logo';
 
 export function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
   const { user, signOut } = useAuth();
+  const { isFree } = usePlan();
 
   const navItems = [
     { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
@@ -30,22 +33,17 @@ export function Navbar() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between h-16">
           <div className="flex items-center">
-            <Link to="/" className="flex-shrink-0 flex items-center gap-2">
-              <div className="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center">
-                <BookOpen className="text-white w-5 h-5" />
-              </div>
-              <span className="font-bold text-xl tracking-tight text-gray-900">Concurseiro</span>
-            </Link>
+            <Logo para="/dashboard" />
           </div>
 
           {/* Desktop Menu */}
-          <div className="hidden md:flex items-center space-x-4">
+          <div className="hidden lg:flex items-center space-x-2">
             {navItems.map((item) => (
               <Link
                 key={item.name}
                 to={item.href}
                 className={cn(
-                  "px-3 py-2 rounded-md text-sm font-medium transition-colors flex items-center gap-2",
+                  "px-3 py-2 rounded-md text-sm font-medium transition-colors flex items-center gap-2 whitespace-nowrap",
                   isActive(item.href)
                     ? "bg-indigo-50 text-indigo-700"
                     : "text-gray-600 hover:text-indigo-600 hover:bg-gray-50"
@@ -56,10 +54,19 @@ export function Navbar() {
               </Link>
             ))}
             
+            {isFree && (
+              <Link
+                to="/planos"
+                className="ml-2 px-4 py-2 whitespace-nowrap rounded-lg bg-destaque text-ink text-sm font-bold hover:brightness-95 transition"
+              >
+                Assinar o Pro
+              </Link>
+            )}
+
             <div className="h-6 w-px bg-gray-200 mx-2" />
             
             <div className="flex items-center gap-3 pl-2">
-              <div className="text-right hidden lg:block">
+              <div className="text-right hidden xl:block">
                 <p className="text-xs font-bold text-gray-900">{user?.name}</p>
                 <p className="text-[10px] text-gray-500">{user?.email}</p>
               </div>
@@ -74,7 +81,7 @@ export function Navbar() {
           </div>
 
           {/* Mobile menu button */}
-          <div className="md:hidden flex items-center">
+          <div className="lg:hidden flex items-center">
             <button
               onClick={() => setIsOpen(!isOpen)}
               className="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none"
@@ -87,7 +94,7 @@ export function Navbar() {
 
       {/* Mobile Menu */}
       {isOpen && (
-        <div className="md:hidden bg-white border-b border-gray-200">
+        <div className="lg:hidden bg-white border-b border-gray-200">
           <div className="px-4 py-4 border-b border-gray-100 bg-gray-50">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 bg-indigo-100 rounded-full flex items-center justify-center text-indigo-600">
@@ -116,6 +123,15 @@ export function Navbar() {
                 {item.name}
               </Link>
             ))}
+            {isFree && (
+              <Link
+                to="/planos"
+                onClick={() => setIsOpen(false)}
+                className="block px-3 py-2 rounded-md text-base font-bold bg-destaque text-ink"
+              >
+                Assinar o Pro
+              </Link>
+            )}
             <button 
               onClick={handleSignOut}
               className="w-full text-left px-3 py-2 rounded-md text-base font-medium text-red-600 hover:bg-red-50 flex items-center gap-3"
