@@ -1,3 +1,4 @@
+import { authHeaders } from './apiClient';
 import { EditalAnalysis } from '../types/edital';
 import { ExamOutput, ExamInput } from '../types/exam';
 import { generateMockExam } from '../mocks/examMock';
@@ -27,7 +28,7 @@ export const editalExamService = {
     try {
       const response = await fetch(endpoint, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: await authHeaders(),
         body: JSON.stringify({ analysis, quantidade, selectedSubjects })
       });
 

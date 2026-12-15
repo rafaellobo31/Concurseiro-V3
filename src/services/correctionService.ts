@@ -1,3 +1,4 @@
+import { authHeaders } from './apiClient';
 import { CorrectionInput, CorrectionOutput } from '../types/correction';
 import { generateMockCorrection } from '../mocks/correctionMock';
 
@@ -16,7 +17,7 @@ export const correctionService = {
     try {
       const response = await fetch(endpoint, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: await authHeaders(),
         body: JSON.stringify({ input })
       });
 

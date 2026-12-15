@@ -2,10 +2,11 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Check, Minus } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
+import { authHeaders } from '../../services/apiClient';
 import { usePlan } from '../../hooks/usePlan';
 import { COMPARACAO, PRECO_PRO, RECURSOS_FREE, RECURSOS_PRO } from '../../config/planos';
 
-/** Abre o checkout do Stripe para o usuário logado (mesma rota usada no Perfil). */
+/** Abre o checkout do Stripe para o usuário logado (mesma rota usada no Perfil, com o token de login). */
 export function useAssinarPro() {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -14,7 +15,7 @@ export function useAssinarPro() {
 
   async function assinar() {
     if (!user) {
-      navigate('/register', { state: { proximo: '/planos' } });
+      navigate('/register', { state: { from: '/planos' } });
       return;
     }
     setErro(null);
@@ -22,7 +23,7 @@ export function useAssinarPro() {
     try {
       const res = await fetch('/api/stripe/create-checkout-session', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: await authHeaders(),
         body: JSON.stringify({ userId: user.id, email: user.email }),
       });
       const data = await res.json();

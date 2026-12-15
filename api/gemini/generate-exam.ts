@@ -1,5 +1,6 @@
 import { Type } from "@google/genai";
 import { getAI, withRetry, handleGeminiError, modelName } from "./_shared.js";
+import { requireUser, enforceQuestionLimit } from "../_lib/auth.js";
 import { EXAM_SYSTEM_INSTRUCTION, buildExamPrompt } from "../../src/prompts/examPrompt.js";
 import { generateMockExam } from "../../src/mocks/examMock.js";
 
@@ -8,6 +9,15 @@ export default async function handler(req: any, res: any) {
   
   if (req.method !== 'POST') {
     return res.status(405).json({ error: true, message: "Método não permitido" });
+  }
+
+  const authUser = await requireUser(req, res);
+  if (!authUser) return;
+
+  if (req.body?.input) {
+    const allowedQty = enforceQuestionLimit(res, authUser, req.body.input.quantidade);
+    if (allowedQty === null) return;
+    req.body.input.quantidade = allowedQty;
   }
 
   const { input } = req.body;

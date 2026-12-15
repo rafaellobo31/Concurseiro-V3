@@ -1,3 +1,4 @@
+import { authHeaders } from './apiClient';
 import { ExamInput, ExamOutput } from '../types/exam';
 import { generateMockExam } from '../mocks/examMock';
 import { validateAndCleanQuestions } from '../utils/examUtils';
@@ -53,7 +54,7 @@ export const examService = {
     try {
       const response = await fetch(endpoint, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: await authHeaders(),
         body: JSON.stringify({ input })
       });
 

@@ -19,12 +19,14 @@ export default function LoginPage() {
   const { signIn, signUp, user } = useAuth();
 
   const isRegister = location.pathname === '/register';
-  // Volta para a página que pediu o login (ex.: /planos), senão vai ao painel.
-  const proximo: string = (location.state as { proximo?: string } | null)?.proximo || '/dashboard';
+  // Volta para a página que pediu o login (rota protegida ou /planos), senão vai ao painel.
+  const redirectTo = (location.state as { from?: string } | null)?.from || '/dashboard';
 
   useEffect(() => {
-    if (user) navigate(proximo);
-  }, [user, navigate, proximo]);
+    if (user) {
+      navigate(redirectTo, { replace: true });
+    }
+  }, [user, navigate, redirectTo]);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -40,7 +42,7 @@ export default function LoginPage() {
         const { error: signInError } = await signIn(email, password);
         if (signInError) throw signInError;
       }
-      navigate(proximo);
+      navigate(redirectTo, { replace: true });
     } catch (err: any) {
       setError(err.message || 'Ocorreu um erro ao processar sua solicitação.');
     } finally {

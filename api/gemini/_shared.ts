@@ -1,23 +1,17 @@
-import { GoogleGenAI } from "@google/genai";
 import { withRetry as aiRetry } from "../../src/utils/aiRetry.js";
+import { createAIClient, getModelName, getProviderName } from "../_lib/aiProvider.js";
 
-export const modelName = "gemini-3-flash-preview";
+// Nome do modelo em uso (vem de GEMINI_MODEL ou ANTHROPIC_MODEL, conforme AI_PROVIDER).
+export const modelName = getModelName();
 
+/**
+ * Cliente de IA do provedor configurado em AI_PROVIDER (gemini | anthropic).
+ * Mantém a interface `ai.models.generateContent(...)` usada pelas rotas.
+ */
 export const getAI = () => {
-  const apiKey = process.env.GEMINI_API_KEY;
-  console.log(`[Gemini-Shared] Checking GEMINI_API_KEY: ${apiKey ? 'Present (length: ' + apiKey.length + ')' : 'Missing'}`);
-  
-  if (!apiKey || apiKey === 'YOUR_GEMINI_API_KEY' || apiKey.trim() === '') {
-    console.warn("[Gemini-Shared] API Key missing or placeholder.");
-    return null;
-  }
-  
-  try {
-    return new GoogleGenAI({ apiKey });
-  } catch (err: any) {
-    console.error("[Gemini-Shared] Error initializing GoogleGenAI:", err);
-    return null;
-  }
+  const ai = createAIClient();
+  console.log(`[AI-Shared] Provedor: ${getProviderName()} | Modelo: ${modelName} | Chave: ${ai ? 'ok' : 'ausente'}`);
+  return ai;
 };
 
 export async function withRetry<T>(fn: () => Promise<T>, context: string): Promise<T> {
