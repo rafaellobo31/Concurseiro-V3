@@ -11,10 +11,12 @@ export function ConcursoSimuladoForm() {
   const { isFree, loading: planLoading } = usePlan();
   const [loading, setLoading] = useState(false);
   const [manualMode, setManualMode] = useState(false);
+  // Concurso escolhido no cadastro (se houver) já vem selecionado.
+  const preferido = CONCURSOS_MOCK.find(c => c.id === localStorage.getItem('concurso_preferido'));
   const [formData, setFormData] = useState({
-    concursoId: '',
+    concursoId: preferido?.id || '',
     cargoId: '',
-    banca: '',
+    banca: preferido?.bancasSugeridas?.[0] || '',
     tipoQuestao: 'multipla_escolha',
     quantidade: '4', // Default to 4, will update in useEffect
     nivel: 'Médio',

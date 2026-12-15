@@ -38,6 +38,7 @@ export default function ExamSessionPage() {
   const [loadingMessageIndex, setLoadingMessageIndex] = useState(0);
   const [retryMessage, setRetryMessage] = useState<string | null>(null);
   const [isFallback, setIsFallback] = useState(false);
+  const [confirmarEnvio, setConfirmarEnvio] = useState(false);
 
   useEffect(() => {
     let interval: NodeJS.Timeout;
@@ -304,7 +305,17 @@ export default function ExamSessionPage() {
   if (!exam || !rawExam) return <div className="text-center py-20">Simulado não encontrado.</div>;
 
   const currentQuestion = rawExam.questoes[currentQuestionIndex];
-  const progress = ((currentQuestionIndex + 1) / rawExam.questoes.length) * 100;
+  // Uma questão conta como respondida quando tem alternativa (ou todas as afirmativas) marcada.
+  const respondida = (q: ExamQuestion) => {
+    const a = answers[q.id];
+    if (q.tipo === 'multipla_escolha') return !!a;
+    return !!a && (q.afirmativas || []).every((af) => a[af.id] !== undefined);
+  };
+  const totalRespondidas = rawExam.questoes.filter(respondida).length;
+  const emBranco = rawExam.questoes.length - totalRespondidas;
+  const progress = (totalRespondidas / rawExam.questoes.length) * 100;
+  // Com questões em branco, pede confirmação antes de enviar para a correção.
+  const pedirFinalizacao = () => (emBranco > 0 ? setConfirmarEnvio(true) : handleSubmit());
 
   return (
     <div className="min-h-screen bg-gray-50 pb-20">
@@ -331,7 +342,7 @@ export default function ExamSessionPage() {
               {formatTime(timeLeft)}
             </div>
             <button 
-              onClick={handleSubmit}
+              onClick={pedirFinalizacao}
               className="hidden md:flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg font-bold text-sm hover:bg-indigo-700 transition-colors"
             >
               Finalizar
@@ -367,6 +378,29 @@ export default function ExamSessionPage() {
                 Reportar erro
               </button>
             </div>
+
+            {/* Navegação numerada */}
+            <nav aria-label="Questões do simulado" className="flex flex-wrap gap-2">
+              {rawExam.questoes.map((q, i) => (
+                <button
+                  key={q.id}
+                  type="button"
+                  onClick={() => setCurrentQuestionIndex(i)}
+                  aria-label={`Questão ${i + 1}${respondida(q) ? ', respondida' : ', em branco'}`}
+                  aria-current={i === currentQuestionIndex ? 'step' : undefined}
+                  className={cn(
+                    "w-10 h-10 rounded-lg text-sm font-bold border transition-colors",
+                    i === currentQuestionIndex
+                      ? "border-ink bg-ink text-white"
+                      : respondida(q)
+                        ? "border-indigo-200 bg-indigo-50 text-indigo-700"
+                        : "border-gray-200 bg-white text-gray-500 hover:border-indigo-300"
+                  )}
+                >
+                  {i + 1}
+                </button>
+              ))}
+            </nav>
 
             {/* Question Text */}
             <div className="bg-white p-8 md:p-10 rounded-3xl border border-gray-100 shadow-sm space-y-6">
@@ -479,7 +513,7 @@ export default function ExamSessionPage() {
 
           {currentQuestionIndex === rawExam.questoes.length - 1 ? (
             <button
-              onClick={handleSubmit}
+              onClick={pedirFinalizacao}
               className="flex items-center gap-2 px-8 py-3 bg-indigo-600 text-white rounded-xl font-bold hover:bg-indigo-700 transition-all shadow-lg shadow-indigo-100"
             >
               Finalizar Simulado
@@ -497,10 +531,42 @@ export default function ExamSessionPage() {
         </div>
       </div>
 
+      {confirmarEnvio && (
+        <div className="fixed inset-0 z-50 bg-ink/50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="confirmar-titulo">
+          <div className="bg-white rounded-2xl p-7 max-w-md w-full shadow-xl">
+            <h2 id="confirmar-titulo" className="text-2xl font-bold text-ink">Finalizar com questões em branco?</h2>
+            <p className="mt-3 text-gray-600">
+              Você respondeu {totalRespondidas} de {rawExam.questoes.length}. {emBranco === 1 ? 'A questão em branco conta' : `As ${emBranco} questões em branco contam`} como erro na correção.
+            </p>
+            <div className="mt-6 flex flex-wrap justify-end gap-3">
+              <button
+                type="button"
+                autoFocus
+                onClick={() => {
+                  setConfirmarEnvio(false);
+                  const primeira = rawExam.questoes.findIndex((q) => !respondida(q));
+                  if (primeira >= 0) setCurrentQuestionIndex(primeira);
+                }}
+                className="px-5 py-3 rounded-xl border border-gray-300 font-bold text-ink hover:bg-gray-50"
+              >
+                Voltar às questões
+              </button>
+              <button
+                type="button"
+                onClick={() => { setConfirmarEnvio(false); handleSubmit(); }}
+                className="px-5 py-3 rounded-xl bg-indigo-600 text-white font-bold hover:bg-indigo-700"
+              >
+                Finalizar mesmo assim
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Mobile Submit Button */}
       <div className="md:hidden fixed bottom-0 left-0 right-0 p-4 bg-white border-t border-gray-200 z-40">
         <button 
-          onClick={handleSubmit}
+          onClick={pedirFinalizacao}
           className="w-full py-4 bg-indigo-600 text-white rounded-xl font-bold flex items-center justify-center gap-2"
         >
           Finalizar Simulado

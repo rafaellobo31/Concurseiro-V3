@@ -150,7 +150,7 @@ export const authService = {
     }
   },
 
-  async signUp(email: string, password: string, name: string): Promise<{ user: User | null; error: any }> {
+  async signUp(email: string, password: string, name: string, concurso?: string): Promise<{ user: User | null; error: any }> {
     console.log('[AuthService] Início do cadastro para:', email);
     
     if (!isSupabaseConfigured) {
@@ -165,7 +165,7 @@ export const authService = {
         email,
         password,
         options: {
-          data: { full_name: name }
+          data: { full_name: name, ...(concurso ? { concurso_preferido: concurso } : {}) }
         }
       });
 
@@ -204,6 +204,26 @@ export const authService = {
       console.error('[AuthService] Erro inesperado no signUp:', err);
       return { user: null, error: err };
     }
+  },
+
+  /** Envia o e-mail com o link para criar uma nova senha (abre /redefinir-senha). */
+  async requestPasswordReset(email: string): Promise<{ error: any }> {
+    if (!isSupabaseConfigured) {
+      return { error: new Error('A recuperação de senha precisa do Supabase configurado.') };
+    }
+    const { error } = await supabase!.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/redefinir-senha`,
+    });
+    return { error };
+  },
+
+  /** Salva a nova senha do usuário que abriu o link de recuperação. */
+  async updatePassword(password: string): Promise<{ error: any }> {
+    if (!isSupabaseConfigured) {
+      return { error: new Error('A recuperação de senha precisa do Supabase configurado.') };
+    }
+    const { error } = await supabase!.auth.updateUser({ password });
+    return { error };
   },
 
   async signOut() {

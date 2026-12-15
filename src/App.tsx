@@ -12,6 +12,9 @@ import HistoryPage from './pages/HistoryPage';
 import HistoryDetailPage from './pages/HistoryDetailPage';
 import EditalSimuladoPage from './pages/EditalSimuladoPage';
 import ProfilePage from './pages/ProfilePage';
+import PlanosPage from './pages/PlanosPage';
+import EsqueciSenhaPage from './pages/EsqueciSenhaPage';
+import RedefinirSenhaPage from './pages/RedefinirSenhaPage';
 
 export default function App() {
   return (
@@ -22,6 +25,9 @@ export default function App() {
           <Route path="/" element={<LandingPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<LoginPage />} />
+          <Route path="/planos" element={<PlanosPage />} />
+          <Route path="/esqueci-senha" element={<EsqueciSenhaPage />} />
+          <Route path="/redefinir-senha" element={<RedefinirSenhaPage />} />
 
           {/* Protected Routes (Mocked for now) */}
           <Route element={<Layout />}>
