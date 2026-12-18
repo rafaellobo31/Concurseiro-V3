@@ -2,13 +2,14 @@ import { editalAnalysisService } from './editalAnalysisService';
 import { editalExamService } from './editalExamService';
 import { EditalAnalysis, EditalAnalysisResult } from '../types/edital';
 import { ExamOutput } from '../types/exam';
-import { extractTextFromPdf } from '../utils/pdfUtils';
 
 export const editalService = {
   /**
    * Passo 1: Extrair texto do PDF
    */
   async extractText(file: File): Promise<string> {
+    // O leitor de PDF é pesado: só é baixado quando alguém envia um edital.
+    const { extractTextFromPdf } = await import('../utils/pdfUtils');
     return extractTextFromPdf(file);
   },
 
