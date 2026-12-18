@@ -17,15 +17,17 @@ export default async function createCheckoutSession(req: Request, res: Response)
     // O usuário e o e-mail vêm do token validado, nunca do corpo da requisição.
     const userId = authUser.id;
     const email = authUser.email;
-    console.log('[Stripe] userId:', userId, 'email:', email);
+    console.log('[Stripe] userId:', userId);
 
     if (!userId || !email) {
       console.warn('[Stripe] Falha ao criar checkout session: userId ou email ausentes');
       return res.status(400).json({ error: 'Missing userId or email' });
     }
 
+    // Sem payment_method_types: o Checkout oferece as formas de pagamento ativadas no
+    // painel do Stripe (Configurações > Formas de pagamento), como cartão, boleto e Pix.
     const session = await stripe.checkout.sessions.create({
-      payment_method_types: ['card'],
+      locale: 'pt-BR',
       line_items: [
         {
           price: stripePriceIdPro,
@@ -34,7 +36,7 @@ export default async function createCheckoutSession(req: Request, res: Response)
       ],
       mode: 'subscription',
       success_url: `${APP_URL}/profile?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${APP_URL}/profile?checkout=cancel`,
+      cancel_url: `${APP_URL}/planos?checkout=cancel`,
       customer_email: email,
       metadata: {
         supabase_user_id: userId,

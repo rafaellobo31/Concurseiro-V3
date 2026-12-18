@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './hooks/useAuth';
 import { Layout } from './components/Layout';
 import { RequireAuth } from './components/RequireAuth';
@@ -16,6 +16,7 @@ import ProfilePage from './pages/ProfilePage';
 import PlanosPage from './pages/PlanosPage';
 import EsqueciSenhaPage from './pages/EsqueciSenhaPage';
 import RedefinirSenhaPage from './pages/RedefinirSenhaPage';
+import NaoEncontradaPage from './pages/NaoEncontradaPage';
 
 export default function App() {
   return (
@@ -46,7 +47,7 @@ export default function App() {
           <Route path="/exam-session/:id?" element={<RequireAuth><ExamSessionPage /></RequireAuth>} />
 
           {/* Fallback */}
-          <Route path="*" element={<Navigate to="/dashboard" replace />} />
+          <Route path="*" element={<NaoEncontradaPage />} />
         </Routes>
       </Router>
     </AuthProvider>

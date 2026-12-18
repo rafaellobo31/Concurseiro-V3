@@ -1,0 +1,13 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /simulados
+Disallow: /study-plan
+Disallow: /results
+Disallow: /history
+Disallow: /edital-simulado
+Disallow: /profile
+Disallow: /exam-session
+Disallow: /redefinir-senha
+
+Sitemap: https://concurseiro-v3.vercel.app/sitemap.xml
