@@ -9,18 +9,20 @@ export function MolduraPublica({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen flex flex-col bg-gray-50">
       <header className="bg-white/90 backdrop-blur border-b border-gray-200 sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-[72px] flex items-center justify-between gap-6">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-[72px] flex items-center justify-between gap-3 sm:gap-6">
           <Logo />
           <nav className="flex items-center gap-1 sm:gap-6" aria-label="Principal">
             <a href="/#como-funciona" className="hidden md:inline text-[15px] font-medium text-gray-600 hover:text-ink">Como funciona</a>
             <Link to="/planos" className="hidden sm:inline text-[15px] font-medium text-gray-600 hover:text-ink">Planos</Link>
             <a href="/#duvidas" className="hidden md:inline text-[15px] font-medium text-gray-600 hover:text-ink">Dúvidas</a>
             {user ? (
-              <Link to="/dashboard" className="px-4 py-2.5 rounded-lg bg-marca text-white text-[15px] font-semibold hover:bg-marca-escuro">Ir para o painel</Link>
+              <Link to="/dashboard" className="whitespace-nowrap px-3 sm:px-4 py-2.5 rounded-lg bg-marca text-white text-[15px] font-semibold hover:bg-marca-escuro">Ir para o painel</Link>
             ) : (
               <>
-                <Link to="/login" className="px-3 py-2 text-[15px] font-semibold text-ink">Entrar</Link>
-                <Link to="/register" className="px-4 py-2.5 rounded-lg bg-marca text-white text-[15px] font-semibold hover:bg-marca-escuro">Criar conta grátis</Link>
+                <Link to="/login" className="whitespace-nowrap px-2 sm:px-3 py-2 text-[15px] font-semibold text-ink">Entrar</Link>
+                <Link to="/register" className="whitespace-nowrap px-3 sm:px-4 py-2.5 rounded-lg bg-marca text-white text-[15px] font-semibold hover:bg-marca-escuro">
+                  Criar conta<span className="hidden sm:inline"> grátis</span>
+                </Link>
               </>
             )}
           </nav>

@@ -2,9 +2,8 @@ import { MolduraPublica } from '../components/marketing/Moldura';
 import { CartoesPlanos, Faq, TabelaComparacao } from '../components/marketing/Planos';
 
 const FAQ_PAGAMENTO = [
-  { p: 'Como funciona a cobrança?', r: 'A assinatura é mensal e renova automaticamente no cartão. O pagamento é processado pelo Stripe; não guardamos os dados do seu cartão.' },
+  { p: 'Como funciona a cobrança?', r: 'A assinatura é mensal e renova automaticamente. O pagamento é processado pelo Stripe; não guardamos os dados do seu cartão.' },
   { p: 'Posso cancelar a qualquer momento?', r: 'Sim, no seu Perfil, em Gerenciar assinatura. Você continua com o Pro até o fim do mês já pago.' },
-  { p: 'Recebo nota fiscal?', r: '[Descreva aqui como a nota fiscal é emitida.]' },
 ];
 
 export default function PlanosPage() {

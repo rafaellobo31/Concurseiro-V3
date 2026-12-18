@@ -6,17 +6,21 @@ import { cn } from '../../utils/cn';
 /** Layout das telas de conta: painel escuro com a proposta de valor + formulário. */
 export function TelaAuth({ titulo, lado, children }: { titulo: string; lado: ReactNode; children: ReactNode }) {
   return (
-    <div className="min-h-screen flex flex-wrap bg-white">
-      <section className="flex-1 basis-[460px] bg-ink text-white px-6 sm:px-14 py-12 flex flex-col justify-between gap-12">
-        <Logo claro />
+    <div className="min-h-screen flex flex-col lg:flex-row bg-white">
+      <section className="order-2 lg:order-1 lg:flex-1 bg-ink text-white px-6 sm:px-14 py-12 flex flex-col justify-between gap-12">
+        <div className="hidden lg:block"><Logo claro /></div>
         <div>
           <p className="font-display text-3xl sm:text-[40px] font-bold leading-tight max-w-md mb-5">{titulo}</p>
           {lado}
         </div>
         <p className="text-sm text-slate-400">Simulados no estilo de Cebraspe, FGV, FCC, Vunesp, Cesgranrio e mais.</p>
       </section>
-      <main className="flex-1 basis-[460px] flex items-center justify-center px-6 py-12">
-        <div className="w-full max-w-[420px]">{children}</div>
+      <main className="order-1 lg:order-2 lg:flex-1 flex items-center justify-center px-6 py-10 lg:py-12">
+        <div className="w-full max-w-[420px]">
+          {/* No celular o formulário vem primeiro; o logo fica acima dele. */}
+          <div className="lg:hidden mb-8"><Logo /></div>
+          {children}
+        </div>
       </main>
     </div>
   );
